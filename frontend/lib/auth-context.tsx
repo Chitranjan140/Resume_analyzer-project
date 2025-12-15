@@ -31,6 +31,9 @@ interface AuthContextType {
   loading: boolean
   signUp: (email: string, password: string, name: string, remember?: boolean) => Promise<void>
   signIn: (email: string, password: string, remember?: boolean) => Promise<void>
+  // note: implementations return boolean on success/failure
+  signIn: (email: string, password: string, remember?: boolean) => Promise<boolean>
+  signUp: (email: string, password: string, name: string, remember?: boolean) => Promise<boolean>
   signInWithGoogle: () => Promise<void>
   logout: () => Promise<void>
 }
@@ -189,9 +192,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  const signIn = async (email: string, password: string, remember: boolean = false) => {
-    try {
-      if (auth) {
+  const signIn = async (email: string, password: string, remember: boolean = false): Promise<boolean> => {
+    // If Firebase is configured, use it and surface explicit errors
+    if (auth) {
+      try {
         const result = await signInWithEmailAndPassword(auth, email, password)
         await createOrUpdateUserProfile(result.user, 'email')
         // Persist basic session info if user asked to be remembered
@@ -200,13 +204,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           localStorage.setItem('userName', result.user.displayName || '')
           localStorage.setItem('rememberUser', 'true')
         }
-        return
+        return true
+      } catch (error: any) {
+        // Handle expected Firebase auth errors with friendly messages
+        if (error?.code === 'auth/user-not-found') {
+          toast.error('User not found. Please sign up.')
+          return false
+        }
+        if (error?.code === 'auth/wrong-password') {
+          toast.error('Incorrect password. Please try again.')
+          return false
+        }
+        // Generic firebase error
+        toast.error(error?.message || 'Failed to sign in')
+        return false
       }
-    } catch (error: any) {
-      console.warn('Firebase auth failed, using mock auth:', error.message)
     }
-    
-    // Mock authentication - always use this if Firebase fails or isn't configured
+
+    // Mock authentication - only used when Firebase is not configured
     const mockUser = {
       uid: 'mock-user-' + Date.now(),
       email: email,
@@ -214,7 +229,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       photoURL: '',
       providerData: [{ providerId: 'email' }]
     } as User
-    
+
     const mockProfile = {
       uid: mockUser.uid,
       email: email,
@@ -224,16 +239,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       createdAt: new Date().toISOString(),
       lastLoginAt: new Date().toISOString()
     }
-    
+
     setUser(mockUser)
     setUserProfile(mockProfile)
     localStorage.setItem('userEmail', email)
     localStorage.setItem('rememberUser', remember ? 'true' : 'false')
+    return true
   }
 
-  const signUp = async (email: string, password: string, name: string, remember: boolean = false) => {
-    try {
-      if (auth) {
+  const signUp = async (email: string, password: string, name: string, remember: boolean = false): Promise<boolean> => {
+    // If Firebase is configured, use it and surface explicit errors
+    if (auth) {
+      try {
         const result = await createUserWithEmailAndPassword(auth, email, password)
         await updateProfile(result.user, { displayName: name })
         localStorage.setItem('userName', name)
@@ -242,13 +259,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           localStorage.setItem('rememberUser', 'true')
         }
         await createOrUpdateUserProfile(result.user, 'email')
-        return
+        return true
+      } catch (error: any) {
+        if (error?.code === 'auth/email-already-in-use') {
+          toast.error('An account with this email already exists. Please log in.')
+          return false
+        }
+        if (error?.code === 'auth/weak-password') {
+          toast.error('Password is too weak. Please choose a stronger password.')
+          return false
+        }
+        toast.error(error?.message || 'Failed to sign up')
+        return false
       }
-    } catch (error: any) {
-      console.warn('Firebase signup failed, using mock auth:', error.message)
     }
-    
-    // Mock authentication - always use this if Firebase fails or isn't configured
+
+    // Mock authentication - only when Firebase is not configured
     const mockUser = {
       uid: 'mock-user-' + Date.now(),
       email: email,
@@ -256,7 +282,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       photoURL: '',
       providerData: [{ providerId: 'email' }]
     } as User
-    
+
     const mockProfile = {
       uid: mockUser.uid,
       email: email,
@@ -266,12 +292,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       createdAt: new Date().toISOString(),
       lastLoginAt: new Date().toISOString()
     }
-    
+
     setUser(mockUser)
     setUserProfile(mockProfile)
     localStorage.setItem('userName', name)
     localStorage.setItem('userEmail', email)
     localStorage.setItem('rememberUser', remember ? 'true' : 'false')
+    return true
   }
 
   const signInWithGoogle = async () => {

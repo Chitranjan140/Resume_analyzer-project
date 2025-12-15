@@ -49,7 +49,11 @@ export default function LoginPage() {
 
     try {
       if (isLogin) {
-        await signIn(formData.email, formData.password, rememberMe)
+        const ok = await signIn(formData.email, formData.password, rememberMe)
+        if (!ok) {
+          setLoading(false)
+          return
+        }
         toast.success('Welcome back!')
       } else {
         if (!formData.name.trim()) {
@@ -57,7 +61,11 @@ export default function LoginPage() {
           setLoading(false)
           return
         }
-        await signUp(formData.email, formData.password, formData.name, rememberMe)
+        const ok = await signUp(formData.email, formData.password, formData.name, rememberMe)
+        if (!ok) {
+          setLoading(false)
+          return
+        }
         toast.success('Account created successfully!')
       }
       // Don't manually redirect - let useEffect handle it when user state changes
