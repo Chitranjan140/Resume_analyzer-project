@@ -14,6 +14,18 @@ interface SkillsChartProps {
 }
 
 export const SkillsChart = ({ skills }: SkillsChartProps) => {
+  // Return placeholder if no skills
+  if (!skills || skills.length === 0) {
+    return (
+      <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl p-8">
+        <h3 className="text-xl font-bold text-white mb-6">Top Technical Skills</h3>
+        <div className="h-80 flex items-center justify-center text-slate-400">
+          <p>No skill data available yet. Upload and analyze a resume to see skills.</p>
+        </div>
+      </div>
+    )
+  }
+
   const chartData = skills.slice(0, 8).map(skill => ({
     name: skill.name.length > 12 ? skill.name.substring(0, 12) + '...' : skill.name,
     fullName: skill.name,

@@ -13,6 +13,7 @@ interface DashboardCardProps {
     value: number
     isPositive: boolean
   }
+  isLoading?: boolean
 }
 
 export const DashboardCard = ({ 
@@ -21,7 +22,8 @@ export const DashboardCard = ({
   icon: Icon, 
   gradient, 
   delay = 0,
-  trend 
+  trend,
+  isLoading = false
 }: DashboardCardProps) => {
   return (
     <motion.div
@@ -37,7 +39,7 @@ export const DashboardCard = ({
           <div className={`p-3 rounded-xl bg-gradient-to-br ${gradient} shadow-lg`}>
             <Icon className="w-6 h-6 text-white" />
           </div>
-          {trend && (
+          {trend && !isLoading && (
             <div className={`text-sm font-medium ${trend.isPositive ? 'text-green-500' : 'text-red-500'}`}>
               {trend.isPositive ? '+' : ''}{trend.value}%
             </div>
@@ -48,9 +50,15 @@ export const DashboardCard = ({
           <h3 className="text-sm font-medium text-slate-600 dark:text-slate-300">
             {title}
           </h3>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white">
-            {value}
-          </p>
+          {isLoading ? (
+            <div className="animate-pulse">
+              <div className="h-8 bg-slate-700 rounded w-20"></div>
+            </div>
+          ) : (
+            <p className="text-2xl font-bold text-slate-900 dark:text-white">
+              {value}
+            </p>
+          )}
         </div>
       </div>
     </motion.div>

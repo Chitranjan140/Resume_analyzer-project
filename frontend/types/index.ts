@@ -6,6 +6,45 @@ export interface User {
   createdAt: string
 }
 
+export interface ResumeData {
+  personalInfo: {
+    fullName: string
+    email: string
+    phone: string
+    location: string
+    jobTitle: string
+    website?: string
+  }
+  summary?: string
+  experience: {
+    company: string
+    position: string
+    duration: string
+    description: string
+    achievements?: string[]
+  }[]
+  education: {
+    institution: string
+    degree: string
+    year: string
+    gpa?: string
+  }[]
+  skills: {
+    name: string
+    level: number
+  }[]
+  projects?: {
+    name: string
+    description: string
+    technologies?: string[]
+    link?: string
+  }[]
+  languages?: {
+    name: string
+    proficiency: string
+  }[]
+}
+
 export interface Resume {
   id: string
   userId: string

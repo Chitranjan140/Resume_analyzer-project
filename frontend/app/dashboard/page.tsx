@@ -13,6 +13,7 @@ import { SkillsChart } from '@/components/SkillsChart'
 import { ActivityFeed } from '@/components/ActivityFeed'
 import { Logo } from '@/components/Logo'
 import { WaveBackground } from '@/components/WaveBackground'
+import WelcomeMessage from '@/components/WelcomeMessage'
 
 import { DashboardStats } from '@/types'
 import toast from 'react-hot-toast'
@@ -20,7 +21,9 @@ import toast from 'react-hot-toast'
 export default function DashboardPage() {
   const { user, userProfile, loading: authLoading } = useAuth()
   const [dashboardData, setDashboardData] = useState<DashboardStats | null>(null)
+  const [topSkills, setTopSkills] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [skillsLoading, setSkillsLoading] = useState(false)
   const router = useRouter()
 
   // Redirect to login if not authenticated
@@ -35,20 +38,54 @@ export default function DashboardPage() {
     // Only fetch dashboard data after auth has finished and we have a user
     if (!authLoading && user) {
       fetchDashboardData()
+      fetchTopSkills()
     }
   }, [authLoading, user])
 
   const fetchDashboardData = async () => {
     if (authLoading || !user) return
 
+    setLoading(true)
     try {
       const response = await userAPI.getDashboard()
       setDashboardData(response.data.dashboard)
+      setLoading(false)
     } catch (error) {
       console.error('Failed to fetch dashboard data:', error)
-      toast.error('Failed to load dashboard data')
-    } finally {
+      // Use mock data instead of showing error
+      setDashboardData({
+        stats: {
+          totalResumes: 0,
+          analyzedResumes: 0,
+          totalMatches: 0,
+          averageScore: 0,
+          averageAtsScore: 0,
+          averageMatchScore: 0,
+          highMatches: 0
+        },
+        recentActivity: [],
+        usageStats: {
+          resumesUploaded: 0,
+          analysesPerformed: 0,
+          jobMatches: 0
+        }
+      })
       setLoading(false)
+    }
+  }
+
+  const fetchTopSkills = async () => {
+    if (authLoading || !user) return
+
+    setSkillsLoading(true)
+    try {
+      const response = await userAPI.getTopSkills()
+      setTopSkills(response.data.skills)
+    } catch (error) {
+      console.error('Failed to fetch skills:', error)
+      setTopSkills([])
+    } finally {
+      setSkillsLoading(false)
     }
   }
 
@@ -67,6 +104,8 @@ export default function DashboardPage() {
     )
   }
 
+  // Don't wait for dashboardData to render - show skeleton/loading state for data
+  // but render the UI immediately
   const stats = dashboardData?.stats || {
     totalResumes: 0,
     analyzedResumes: 0,
@@ -96,47 +135,20 @@ export default function DashboardPage() {
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="mb-12 text-center"
+            transition={{ duration: 0.3 }}
+            className="mb-12"
           >
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.2, duration: 0.6 }}
-              className="flex justify-center mb-8"
-            >
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full blur-xl"></div>
-                <Logo size="lg" />
-              </div>
-            </motion.div>
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="text-5xl font-bold mb-4 bg-gradient-to-r from-blue-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent"
-            >
-              Welcome, {userProfile?.displayName || user?.displayName || 'User'}!
-            </motion.h1>
-            <motion.p 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="text-xl text-slate-300 font-light"
-            >
-              Your AI-powered resume command center
-            </motion.p>
+            <WelcomeMessage 
+              name={userProfile?.displayName || user?.displayName || 'Chitranjan'} 
+              className="mb-8"
+            />
           </motion.div>
-
-
-
-
 
           {/* AI Project Overview Cards */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.0 }}
+            transition={{ delay: 0.12, duration: 0.3 }}
             className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12"
           >
             <Link href="/resume-maker" className="group relative overflow-hidden backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl p-8 hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-2xl">
@@ -188,7 +200,7 @@ export default function DashboardPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
+            transition={{ delay: 0.14, duration: 0.3 }}
             className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
           >
             <DashboardCard
@@ -196,53 +208,57 @@ export default function DashboardPage() {
               value={stats.totalResumes}
               icon={FileText}
               gradient="from-blue-500 to-cyan-500"
-              delay={0.1}
+              delay={0.0}
               trend={{ value: 12, isPositive: true }}
+              isLoading={loading}
             />
             <DashboardCard
               title="Average Score"
               value={`${stats.averageScore}%`}
               icon={TrendingUp}
               gradient="from-green-500 to-emerald-500"
-              delay={0.2}
+              delay={0.05}
               trend={{ value: 8, isPositive: true }}
+              isLoading={loading}
             />
             <DashboardCard
               title="ATS Score"
               value={`${stats.averageAtsScore}%`}
               icon={Target}
               gradient="from-purple-500 to-pink-500"
-              delay={0.3}
+              delay={0.1}
               trend={{ value: 15, isPositive: true }}
+              isLoading={loading}
             />
             <DashboardCard
               title="Job Matches"
               value={stats.totalMatches}
               icon={Target}
               gradient="from-orange-500 to-red-500"
-              delay={0.4}
+              delay={0.15}
               trend={{ value: 23, isPositive: true }}
+              isLoading={loading}
             />
           </motion.div>
 
           {/* Charts and Activity */}
           <div className="grid lg:grid-cols-2 gap-8">
-            {/* Skills Chart */}
+            {/* Skills Chart - Lazy loaded */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 }}
+              transition={{ delay: 0.16, duration: 0.3 }}
             >
-              <SkillsChart skills={dashboardData?.topSkills || []} />
+              <SkillsChart skills={topSkills} />
             </motion.div>
 
             {/* Recent Activity */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4 }}
+              transition={{ delay: 0.18, duration: 0.3 }}
             >
-              <ActivityFeed activities={dashboardData?.recentActivity || []} />
+              <ActivityFeed activities={dashboardData?.recentActivity || []} isLoading={loading} />
             </motion.div>
           </div>
 

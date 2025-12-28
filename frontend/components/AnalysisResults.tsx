@@ -24,6 +24,8 @@ interface AnalysisResultsProps {
 
 export const AnalysisResults = ({ analysis, resumeId, onReset }: AnalysisResultsProps) => {
   const [showJobMatch, setShowJobMatch] = useState(false)
+  const [showATSDetails, setShowATSDetails] = useState(false)
+  const [showSuggestions, setShowSuggestions] = useState(false)
 
   const getScoreColor = (score: number) => {
     if (score >= 80) return 'text-green-600'
@@ -99,7 +101,13 @@ export const AnalysisResults = ({ analysis, resumeId, onReset }: AnalysisResults
         </div>
 
         {/* ATS Score */}
-        <div className="glass-card p-6">
+        <div 
+          className="glass-card p-6 cursor-pointer hover:shadow-lg hover:scale-105 transition-all duration-200" 
+          onClick={() => {
+            console.log('ATS Score clicked')
+            setShowATSDetails(true)
+          }}
+        >
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold">ATS Score</h3>
             <Target className="w-6 h-6 text-purple-600" />
@@ -114,8 +122,8 @@ export const AnalysisResults = ({ analysis, resumeId, onReset }: AnalysisResults
                 style={{ width: `${analysis.atsScore}%` }}
               ></div>
             </div>
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              ATS Compatibility
+            <p className="text-sm text-slate-600 dark:text-slate-300 font-medium">
+              🔍 Click for ATS Details
             </p>
           </div>
         </div>
@@ -229,33 +237,44 @@ export const AnalysisResults = ({ analysis, resumeId, onReset }: AnalysisResults
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5 }}
-        className="glass-card p-6"
+        className="glass-card p-6 cursor-pointer hover:shadow-lg hover:scale-105 transition-all duration-200"
+        onClick={() => {
+          console.log('AI Suggestions clicked')
+          setShowSuggestions(true)
+        }}
       >
         <h3 className="text-xl font-semibold mb-4 flex items-center">
           <Lightbulb className="w-6 h-6 mr-2 text-yellow-600" />
           AI Suggestions
+          <span className="ml-auto text-sm text-slate-500 font-medium">🔍 Click to expand</span>
         </h3>
         <div className="grid md:grid-cols-2 gap-6">
           <div>
             <h4 className="font-medium text-green-600 mb-3">Strengths</h4>
             <ul className="space-y-2">
-              {analysis.strengths.map((strength, index) => (
+              {analysis.strengths.slice(0, 2).map((strength, index) => (
                 <li key={index} className="text-sm flex items-start">
                   <span className="w-2 h-2 bg-green-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
                   {strength}
                 </li>
               ))}
+              {analysis.strengths.length > 2 && (
+                <li className="text-sm text-slate-500">+{analysis.strengths.length - 2} more...</li>
+              )}
             </ul>
           </div>
           <div>
             <h4 className="font-medium text-orange-600 mb-3">Improvements</h4>
             <ul className="space-y-2">
-              {analysis.suggestions.map((suggestion, index) => (
+              {analysis.suggestions.slice(0, 2).map((suggestion, index) => (
                 <li key={index} className="text-sm flex items-start">
                   <span className="w-2 h-2 bg-orange-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
                   {suggestion}
                 </li>
               ))}
+              {analysis.suggestions.length > 2 && (
+                <li className="text-sm text-slate-500">+{analysis.suggestions.length - 2} more...</li>
+              )}
             </ul>
           </div>
         </div>
@@ -267,6 +286,90 @@ export const AnalysisResults = ({ analysis, resumeId, onReset }: AnalysisResults
           resumeId={resumeId}
           onClose={() => setShowJobMatch(false)}
         />
+      )}
+
+      {/* ATS Details Modal */}
+      {showATSDetails && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-xl font-semibold">ATS Score Details</h3>
+                <button onClick={() => setShowATSDetails(false)} className="text-slate-500 hover:text-slate-700">
+                  ×
+                </button>
+              </div>
+              <div className="space-y-4">
+                <div className="text-center mb-6">
+                  <div className={`text-5xl font-bold mb-2 ${getScoreColor(analysis.atsScore)}`}>
+                    {analysis.atsScore}%
+                  </div>
+                  <p className="text-slate-600 dark:text-slate-300">ATS Compatibility Score</p>
+                </div>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="bg-slate-50 dark:bg-slate-700 p-4 rounded-lg">
+                    <h4 className="font-medium text-green-600 mb-2">ATS Friendly Elements</h4>
+                    <ul className="text-sm space-y-1">
+                      <li>✓ Standard section headings</li>
+                      <li>✓ Clean formatting</li>
+                      <li>✓ Keyword optimization</li>
+                      <li>✓ Contact information</li>
+                    </ul>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-slate-700 p-4 rounded-lg">
+                    <h4 className="font-medium text-orange-600 mb-2">Areas to Improve</h4>
+                    <ul className="text-sm space-y-1">
+                      <li>• Add more industry keywords</li>
+                      <li>• Include skills section</li>
+                      <li>• Optimize job titles</li>
+                      <li>• Add quantifiable achievements</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Suggestions Modal */}
+      {showSuggestions && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-lg max-w-4xl w-full max-h-[80vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-xl font-semibold">Complete AI Analysis</h3>
+                <button onClick={() => setShowSuggestions(false)} className="text-slate-500 hover:text-slate-700">
+                  ×
+                </button>
+              </div>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h4 className="font-medium text-green-600 mb-3 text-lg">Strengths</h4>
+                  <ul className="space-y-3">
+                    {analysis.strengths.map((strength, index) => (
+                      <li key={index} className="text-sm flex items-start bg-green-50 dark:bg-green-900/20 p-3 rounded">
+                        <span className="w-2 h-2 bg-green-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                        {strength}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-medium text-orange-600 mb-3 text-lg">Improvement Suggestions</h4>
+                  <ul className="space-y-3">
+                    {analysis.suggestions.map((suggestion, index) => (
+                      <li key={index} className="text-sm flex items-start bg-orange-50 dark:bg-orange-900/20 p-3 rounded">
+                        <span className="w-2 h-2 bg-orange-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                        {suggestion}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

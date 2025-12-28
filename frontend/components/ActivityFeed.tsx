@@ -6,9 +6,10 @@ import { Activity } from '@/types'
 
 interface ActivityFeedProps {
   activities: Activity[]
+  isLoading?: boolean
 }
 
-export const ActivityFeed = ({ activities }: ActivityFeedProps) => {
+export const ActivityFeed = ({ activities, isLoading = false }: ActivityFeedProps) => {
   const getActivityIcon = (type: string) => {
     switch (type) {
       case 'resume':
@@ -49,7 +50,19 @@ export const ActivityFeed = ({ activities }: ActivityFeedProps) => {
   return (
     <div className="glass-card p-6">
       <h3 className="text-lg font-semibold mb-4">Recent Activity</h3>
-      {activities.length > 0 ? (
+      {isLoading ? (
+        <div className="space-y-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="flex items-start space-x-3 p-3">
+              <div className="w-8 h-8 rounded-full bg-slate-700 animate-pulse"></div>
+              <div className="flex-1">
+                <div className="h-4 bg-slate-700 rounded w-40 animate-pulse mb-2"></div>
+                <div className="h-3 bg-slate-700 rounded w-32 animate-pulse"></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : activities.length > 0 ? (
         <div className="space-y-4">
           {activities.map((activity, index) => {
             const Icon = getActivityIcon(activity.type)

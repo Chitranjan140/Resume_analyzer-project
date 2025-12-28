@@ -1,121 +1,172 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { ArrowRight, Brain, Target, TrendingUp, Users } from 'lucide-react'
+import { ArrowRight, CheckCircle, Zap, BarChart3, Briefcase } from 'lucide-react'
 import Link from 'next/link'
 import { useAuth } from '@/lib/auth-context'
-import { Navbar } from '@/components/Navbar'
+import ResumeAILogo from '@/components/ResumeAILogo'
 
 export default function HomePage() {
   const { user } = useAuth()
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 to-blue-900">
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4">
+      <section className="pt-20 pb-16 px-4">
         <div className="max-w-6xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <h1 className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-6">
-              AI-Powered Resume Analysis
-            </h1>
-            <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-300 mb-8 max-w-3xl mx-auto">
-              Get instant AI feedback on your resume, match with job descriptions, and discover your career potential
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href={user ? "/dashboard" : "/auth/signup"} className="btn-primary">
-                Get Started <ArrowRight className="ml-2 w-5 h-5" />
-              </Link>
-              <Link href="#features" className="btn-secondary">
-                Learn More
-              </Link>
+          <div className="mb-6">
+            <span className="px-4 py-2 rounded-full bg-blue-600/20 text-blue-300 text-sm font-medium">
+              🚀 AI-Powered Resume Analysis
+            </span>
+          </div>
+          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
+            <div className="flex items-center justify-center mb-4">
+              <ResumeAILogo size="xl" variant="gradient" />
             </div>
-          </motion.div>
+            Get Your Dream Job
+            <span className="block text-blue-400">with AI-Optimized Resume</span>
+          </h1>
+          <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto">
+            Analyze your resume with advanced AI, get actionable insights, and land more interviews.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link 
+              href={user ? "/dashboard" : "/auth/login"} 
+              className="inline-flex items-center justify-center px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors"
+            >
+              Get Started Free <ArrowRight className="ml-2 w-5 h-5" />
+            </Link>
+            <Link 
+              href="/resume-maker" 
+              className="inline-flex items-center justify-center px-8 py-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-colors"
+            >
+              🚀 Resume Builder
+            </Link>
+            <Link 
+              href="/templates" 
+              className="inline-flex items-center justify-center px-8 py-4 bg-gray-700 hover:bg-gray-600 text-white font-semibold rounded-lg transition-colors"
+            >
+              🎨 View Templates
+            </Link>
+          </div>
         </div>
-      </section>
 
-      {/* Features Section */}
-      <section id="features" className="py-20 px-4">
-        <div className="max-w-6xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl font-bold mb-4">Powerful AI Features</h2>
-            <p className="text-xl text-slate-600 dark:text-slate-300">
-              Everything you need to optimize your resume and land your dream job
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {features.map((feature, index) => (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="glass-card p-6 text-center hover:scale-105 transition-transform duration-200"
-              >
-                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center mx-auto mb-4">
-                  <feature.icon className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-                <p className="text-slate-600 dark:text-slate-300">{feature.description}</p>
-              </motion.div>
-            ))}
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-8 mt-16 max-w-2xl mx-auto">
+          <div className="text-center">
+            <div className="text-3xl font-bold text-blue-400">10K+</div>
+            <div className="text-gray-300 mt-2">Resumes Analyzed</div>
+          </div>
+          <div className="text-center">
+            <div className="text-3xl font-bold text-blue-400">92%</div>
+            <div className="text-gray-300 mt-2">Success Rate</div>
+          </div>
+          <div className="text-center">
+            <div className="text-3xl font-bold text-blue-400">2 Min</div>
+            <div className="text-gray-300 mt-2">Analysis Time</div>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6 }}
-            className="glass-card p-12"
-          >
-            <h2 className="text-4xl font-bold mb-4">Ready to Boost Your Career?</h2>
-            <p className="text-xl text-slate-600 dark:text-slate-300 mb-8">
-              Join thousands of professionals who have improved their resumes with AI
-            </p>
-            <Link href={user ? "/dashboard" : "/auth/signup"} className="btn-primary text-lg px-8 py-4">
-              Start Your Analysis <ArrowRight className="ml-2 w-5 h-5" />
-            </Link>
-          </motion.div>
+      {/* Features Section */}
+      <section id="features" className="py-16 px-4 bg-gray-800/50">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-white mb-4">Powerful Features</h2>
+            <p className="text-lg text-gray-300">Everything you need to optimize your resume</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="p-6 rounded-lg bg-gray-800 border border-gray-700 hover:border-blue-500 transition-colors">
+              <div className="w-12 h-12 rounded-lg bg-blue-600 flex items-center justify-center mb-4">
+                <Zap className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-3">Instant Analysis</h3>
+              <p className="text-gray-300">Get comprehensive AI-driven analysis of your resume in seconds</p>
+            </div>
+
+            <div className="p-6 rounded-lg bg-gray-800 border border-gray-700 hover:border-blue-500 transition-colors">
+              <div className="w-12 h-12 rounded-lg bg-blue-600 flex items-center justify-center mb-4">
+                <BarChart3 className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-3">Detailed Insights</h3>
+              <p className="text-gray-300">Understand your resume strengths and areas for improvement</p>
+            </div>
+
+            <div className="p-6 rounded-lg bg-gray-800 border border-gray-700 hover:border-blue-500 transition-colors">
+              <div className="w-12 h-12 rounded-lg bg-blue-600 flex items-center justify-center mb-4">
+                <Briefcase className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-3">Job Matching</h3>
+              <p className="text-gray-300">Match your resume with job descriptions to optimize for specific roles</p>
+            </div>
+
+            <div className="p-6 rounded-lg bg-gray-800 border border-gray-700 hover:border-blue-500 transition-colors">
+              <div className="w-12 h-12 rounded-lg bg-blue-600 flex items-center justify-center mb-4">
+                <CheckCircle className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-3">ATS Optimization</h3>
+              <p className="text-gray-300">Ensure your resume passes Applicant Tracking Systems</p>
+            </div>
+
+            <div className="p-6 rounded-lg bg-gray-800 border border-gray-700 hover:border-blue-500 transition-colors">
+              <div className="w-12 h-12 rounded-lg bg-blue-600 flex items-center justify-center mb-4">
+                <ArrowRight className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-3">Recommendations</h3>
+              <p className="text-gray-300">Get actionable suggestions to enhance your resume immediately</p>
+            </div>
+          </div>
         </div>
       </section>
+
+      {/* How It Works */}
+      <section className="py-16 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-white mb-4">How It Works</h2>
+            <p className="text-lg text-gray-300">Simple steps to optimize your resume</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="text-center">
+              <div className="w-16 h-16 rounded-full bg-blue-600 flex items-center justify-center text-white text-2xl font-bold mb-4 mx-auto">1</div>
+              <h3 className="text-xl font-semibold text-white mb-3">Upload Resume</h3>
+              <p className="text-gray-300">Upload your resume in PDF or Word format</p>
+            </div>
+            <div className="text-center">
+              <div className="w-16 h-16 rounded-full bg-blue-600 flex items-center justify-center text-white text-2xl font-bold mb-4 mx-auto">2</div>
+              <h3 className="text-xl font-semibold text-white mb-3">AI Analysis</h3>
+              <p className="text-gray-300">Our AI analyzes your resume comprehensively</p>
+            </div>
+            <div className="text-center">
+              <div className="w-16 h-16 rounded-full bg-blue-600 flex items-center justify-center text-white text-2xl font-bold mb-4 mx-auto">3</div>
+              <h3 className="text-xl font-semibold text-white mb-3">Get Insights</h3>
+              <p className="text-gray-300">Receive detailed feedback and recommendations</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-16 px-4 bg-blue-900/50">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl font-bold text-white mb-6">Ready to Optimize Your Resume?</h2>
+          <p className="text-lg text-gray-300 mb-8">Start your free analysis today and unlock your career potential</p>
+          <Link 
+            href={user ? "/dashboard" : "/auth/login"} 
+            className="inline-flex items-center justify-center px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors"
+          >
+            Get Started Free <ArrowRight className="ml-2 w-5 h-5" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-8 px-4 border-t border-gray-700">
+        <div className="max-w-6xl mx-auto text-center text-gray-400">
+          <p>&copy; 2025 AI Resume Analyzer. All rights reserved.</p>
+        </div>
+      </footer>
     </div>
   )
 }
-
-const features = [
-  {
-    icon: Brain,
-    title: "AI Analysis",
-    description: "Advanced AI analyzes your resume for skills, experience, and optimization opportunities"
-  },
-  {
-    icon: Target,
-    title: "Job Matching",
-    description: "Compare your resume against job descriptions and get precise match scores"
-  },
-  {
-    icon: TrendingUp,
-    title: "Skill Insights",
-    description: "Identify skill gaps and get personalized recommendations for career growth"
-  },
-  {
-    icon: Users,
-    title: "ATS Optimization",
-    description: "Ensure your resume passes Applicant Tracking Systems with our ATS checker"
-  }
-]

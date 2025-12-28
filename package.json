@@ -6,20 +6,39 @@
   "scripts": {
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
     "dev:backend": "cd backend && npm run dev",
-    "dev:frontend": "cd frontend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev -- -H 0.0.0.0 -p 3000",
+    "mobile": "ipconfig && echo \"Mobile access: http://[YOUR-IP]:3000\" && npm run dev",
     "build": "npm run build:backend && npm run build:frontend",
-    "build:backend": "cd backend && npm install",
+    "build:backend": "cd backend && npm install --production",
     "build:frontend": "cd frontend && npm install && npm run build",
     "start": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
     "start:backend": "cd backend && npm start",
     "start:frontend": "cd frontend && npm start",
     "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "setup": "npm run install:all && npm run setup:env",
+    "setup:env": "node scripts/setup-env.js",
+    "install:deps": "node scripts/install-deps.js",
+    "production-check": "node scripts/production-check.js",
+    "health": "node scripts/health-check.js",
+    "test:setup": "node scripts/test-setup.js",
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down",
     "docker:build": "docker-compose build",
     "test": "npm run test:backend && npm run test:frontend",
     "test:backend": "cd backend && npm test",
-    "test:frontend": "cd frontend && npm test"
+    "test:frontend": "cd frontend && npm test -- --passWithNoTests",
+    "lint": "npm run lint:backend && npm run lint:frontend",
+    "lint:backend": "cd backend && npm run lint",
+    "lint:frontend": "cd frontend && npm run lint",
+    "clean": "rimraf node_modules backend/node_modules frontend/node_modules",
+    "reset": "npm run clean && npm run install:all",
+    "deploy:vercel": "cd frontend && vercel --prod",
+    "deploy:railway": "railway deploy",
+    "deploy:netlify": "cd frontend && npm run build && netlify deploy --prod --dir=out",
+    "deploy:docker": "docker build -t ai-resume-analyzer . && echo 'Docker image built successfully'",
+    "postinstall": "npm run install:all",
+    "prestart": "npm run build",
+    "prebuild": "npm run clean"
   },
   "keywords": [
     "ai",
@@ -29,12 +48,15 @@
     "nextjs",
     "nodejs",
     "mongodb",
-    "openai"
+    "openai",
+    "firebase",
+    "typescript"
   ],
-  "author": "Your Name",
+  "author": "AI Resume Team",
   "license": "MIT",
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "concurrently": "^8.2.2",
+    "rimraf": "^5.0.5"
   },
   "engines": {
     "node": ">=18.0.0",

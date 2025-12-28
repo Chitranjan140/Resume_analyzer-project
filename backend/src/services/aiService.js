@@ -433,6 +433,218 @@ class AIService {
       }
     }
   }
+
+  /**
+   * Generate resume content using OpenAI
+   * @param {Object} input - User input for resume generation
+   * @returns {Object} Generated resume content
+   */
+  async generateResume(input) {
+    try {
+      if (!openai) {
+        return this.getMockGeneratedResume(input)
+      }
+
+      const {
+        jobTitle,
+        industry,
+        yearsOfExperience,
+        skills = '',
+        achievements = '',
+        education = '',
+      } = input
+
+      const prompt = `
+You are a professional resume writer. Based on the following information, generate a comprehensive resume in JSON format.
+
+Target Job: ${jobTitle}
+Industry: ${industry}
+Years of Experience: ${yearsOfExperience}
+Skills: ${skills}
+Education: ${education}
+Achievements: ${achievements}
+
+Generate a realistic resume with:
+1. Professional Summary (2-3 sentences)
+2. Work Experience (3-4 positions appropriate for the experience level)
+3. Education
+4. Skills (10-15 relevant skills)
+5. Projects (2-3 relevant projects)
+6. Certifications (relevant to the field)
+
+Return the response as a JSON object with this structure:
+{
+  "personalInfo": {
+    "fullName": "First Last",
+    "email": "email@example.com",
+    "phone": "+1234567890",
+    "location": "City, State",
+    "website": "https://portfolio.com",
+    "linkedIn": "https://linkedin.com/in/profile"
+  },
+  "professionalSummary": "...",
+  "workExperience": [{"jobTitle":"...","companyName":"...","location":"...","startDate":"MM/YYYY","endDate":"MM/YYYY","description":"..."}],
+  "education": [{"schoolName":"...","degree":"...","fieldOfStudy":"...","graduationDate":"MM/YYYY","description":"..."}],
+  "skills": [{"skillName":"...","proficiencyLevel":"Advanced"}],
+  "projects": [{"projectName":"...","projectLink":"...","description":"..."}],
+  "certifications": [{"certificationName":"...","issuingOrganization":"...","issueDate":"MM/YYYY"}]
 }
+`
+
+      const response = await openai.chat.completions.create({
+        model: 'gpt-3.5-turbo',
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You are a professional resume writer. Generate realistic and compelling resume content based on user input.',
+          },
+          {
+            role: 'user',
+            content: prompt,
+          },
+        ],
+        temperature: 0.7,
+        max_tokens: 2000,
+      })
+
+      const content = response.choices[0].message.content
+      const jsonMatch = content.match(/\{[\s\S]*\}/)
+      if (!jsonMatch) {
+        throw new Error('Failed to parse resume JSON from response')
+      }
+
+      return JSON.parse(jsonMatch[0])
+    } catch (error) {
+      console.error('Resume generation error:', error)
+      // Return mock data if API fails
+      return this.getMockGeneratedResume(input)
+    }
+  }
+
+  /**
+   * Generate cover letter based on resume
+   * @param {Object} resume - Resume content
+   * @param {string} jobDescription - Job description or company info
+   * @returns {string} Generated cover letter
+   */
+  async generateCoverLetter(resume, jobDescription) {
+    try {
+      if (!openai) {
+        return this.getMockCoverLetter()
+      }
+
+      const prompt = `
+Based on this resume and job description, generate a professional cover letter:
+
+Resume:
+${JSON.stringify(resume, null, 2)}
+
+Job Description:
+${jobDescription}
+
+Generate a 3-4 paragraph cover letter that:
+1. Opens with enthusiasm
+2. Highlights key accomplishments
+3. Shows company knowledge
+4. Closes with call to action
+`
+
+      const response = await openai.chat.completions.create({
+        model: 'gpt-3.5-turbo',
+        messages: [
+          {
+            role: 'system',
+            content: 'You are an expert career coach. Write compelling cover letters.',
+          },
+          {
+            role: 'user',
+            content: prompt,
+          },
+        ],
+        temperature: 0.7,
+        max_tokens: 800,
+      })
+
+      return response.choices[0].message.content
+    } catch (error) {
+      console.error('Cover letter generation error:', error)
+      return this.getMockCoverLetter()
+    }
+  }
+
+  getMockGeneratedResume(input) {
+    return {
+      personalInfo: {
+        fullName: 'John Doe',
+        email: 'john@example.com',
+        phone: '+1-234-567-8900',
+        location: 'San Francisco, CA',
+        website: 'https://johndoe.com',
+        linkedIn: 'https://linkedin.com/in/johndoe',
+      },
+      professionalSummary: `Experienced ${input.jobTitle} with ${input.yearsOfExperience} years in ${input.industry}. Proven track record of delivering high-quality solutions and leading cross-functional teams.`,
+      workExperience: [
+        {
+          jobTitle: input.jobTitle || 'Senior Developer',
+          companyName: 'Tech Company Inc',
+          location: 'San Francisco, CA',
+          startDate: '01/2021',
+          endDate: 'Present',
+          description:
+            'Led development of core platform features. Mentored junior developers. Improved system performance by 40%.',
+        },
+        {
+          jobTitle: 'Developer',
+          companyName: 'StartUp Corp',
+          location: 'San Jose, CA',
+          startDate: '06/2019',
+          endDate: '12/2020',
+          description: 'Developed full-stack applications. Collaborated with product team on feature prioritization.',
+        },
+      ],
+      education: [
+        {
+          schoolName: 'University of California',
+          degree: 'Bachelor of Science',
+          fieldOfStudy: 'Computer Science',
+          graduationDate: '05/2019',
+          description: 'GPA: 3.8/4.0',
+        },
+      ],
+      skills: (input.skills || 'JavaScript, React, Node.js, Python, SQL').split(',').map((skill) => ({
+        skillName: skill.trim(),
+        proficiencyLevel: 'Advanced',
+      })),
+      projects: [
+        {
+          projectName: 'Portfolio Website',
+          projectLink: 'https://example.com',
+          description: 'Built responsive portfolio showcasing projects and skills',
+        },
+      ],
+      certifications: [
+        {
+          certificationName: 'AWS Solutions Architect',
+          issuingOrganization: 'Amazon Web Services',
+          issueDate: '03/2023',
+        },
+      ],
+    }
+  }
+
+  getMockCoverLetter() {
+    return `Dear Hiring Manager,
+
+I am excited to apply for the position. With my extensive experience and passion for excellence, I am confident in my ability to contribute significantly to your team.
+
+Throughout my career, I have demonstrated strong problem-solving skills and a commitment to delivering high-quality results. My experience in [industry] has equipped me with the expertise needed to excel in this role.
+
+I am enthusiastic about the opportunity to bring my skills and experience to your organization. I look forward to discussing how I can contribute to your team's success.
+
+Best regards,
+John Doe`
+  }
+
 
 module.exports = new AIService()

@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app'
 import { getAuth, GoogleAuthProvider } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
+import { getFirestore, enableIndexedDbPersistence } from 'firebase/firestore'
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -11,17 +11,44 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
 }
 
+// Validate required config
+const isFirebaseConfigValid = (
+  firebaseConfig.apiKey &&
+  firebaseConfig.authDomain &&
+  firebaseConfig.projectId &&
+  firebaseConfig.appId
+)
+
 let app, auth, db
-try {
-  app = initializeApp(firebaseConfig)
-  auth = getAuth(app)
-  db = getFirestore(app)
-} catch (error) {
-  console.warn('Firebase not configured properly, using mock auth')
+export const firebaseInitialized = { value: false }
+
+if (isFirebaseConfigValid) {
+  try {
+    app = initializeApp(firebaseConfig)
+    auth = getAuth(app)
+    db = getFirestore(app)
+    
+    // Enable offline persistence for Firestore
+    if (typeof window !== 'undefined' && db) {
+      enableIndexedDbPersistence(db).catch((err) => {
+        if (err.code !== 'failed-precondition' && err.code !== 'unimplemented') {
+          console.warn('Firestore persistence failed:', err?.message)
+        }
+      })
+    }
+    
+    firebaseInitialized.value = true
+    console.log('Firebase initialized successfully')
+  } catch (error: any) {
+    console.warn('Firebase initialization error:', error?.message)
+    firebaseInitialized.value = false
+  }
+} else {
+  console.warn('Firebase configuration incomplete, using fallback authentication')
 }
 
 export { auth, db }
-export const googleProvider = new GoogleAuthProvider()
+export const googleProvider = isFirebaseConfigValid ? new GoogleAuthProvider() : null
 
 if (googleProvider) {
   googleProvider.setCustomParameters({

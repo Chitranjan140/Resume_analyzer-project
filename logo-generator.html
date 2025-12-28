@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeAI Logo Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e293b, #7c3aed, #1e293b);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .logo-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        .logo-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .logo-display {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 40px;
+        }
+        .download-btn {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s;
+        }
+        .download-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 ResumeAI Logo Collection</h1>
+        <p class="subtitle">Professional logo designs for your AI-powered resume builder</p>
+        
+        <div class="logo-showcase">
+            <!-- Default Logo -->
+            <div class="logo-card">
+                <h3>Default Logo</h3>
+                <div class="logo-display">
+                    <svg width="120" height="120" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#3b82f6" />
+                                <stop offset="50%" style="stop-color:#8b5cf6" />
+                                <stop offset="100%" style="stop-color:#06b6d4" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="45" fill="url(#grad1)" opacity="0.1" />
+                        <rect x="25" y="15" width="35" height="50" rx="3" fill="url(#grad1)" />
+                        <rect x="30" y="22" width="20" height="2" rx="1" fill="white" opacity="0.9" />
+                        <rect x="30" y="27" width="25" height="2" rx="1" fill="white" opacity="0.7" />
+                        <rect x="30" y="32" width="15" height="2" rx="1" fill="white" opacity="0.7" />
+                        <rect x="30" y="37" width="22" height="2" rx="1" fill="white" opacity="0.7" />
+                        <circle cx="75" cy="35" r="12" fill="#8b5cf6" />
+                        <circle cx="75" cy="35" r="3" fill="#f59e0b" />
+                        <circle cx="70" cy="30" r="2" fill="#f59e0b" />
+                        <circle cx="80" cy="30" r="2" fill="#f59e0b" />
+                        <circle cx="70" cy="40" r="2" fill="#f59e0b" />
+                        <circle cx="80" cy="40" r="2" fill="#f59e0b" />
+                        <polygon points="85,20 87,25 92,25 88,28 90,33 85,30 80,33 82,28 78,25 83,25" fill="#f59e0b" opacity="0.6" />
+                    </svg>
+                </div>
+                <p>Perfect for web and app usage</p>
+                <button class="download-btn" onclick="downloadSVG('default')">Download SVG</button>
+                <button class="download-btn" onclick="downloadPNG('default', 512)">Download PNG</button>
+            </div>
+
+            <!-- White Version -->
+            <div class="logo-card" style="background: rgba(0,0,0,0.3);">
+                <h3>White Version</h3>
+                <div class="logo-display">
+                    <svg width="120" height="120" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="45" fill="white" opacity="0.1" />
+                        <rect x="25" y="15" width="35" height="50" rx="3" fill="white" />
+                        <rect x="30" y="22" width="20" height="2" rx="1" fill="#1f2937" opacity="0.9" />
+                        <rect x="30" y="27" width="25" height="2" rx="1" fill="#1f2937" opacity="0.7" />
+                        <rect x="30" y="32" width="15" height="2" rx="1" fill="#1f2937" opacity="0.7" />
+                        <rect x="30" y="37" width="22" height="2" rx="1" fill="#1f2937" opacity="0.7" />
+                        <circle cx="75" cy="35" r="12" fill="#f3f4f6" />
+                        <circle cx="75" cy="35" r="3" fill="#6b7280" />
+                        <circle cx="70" cy="30" r="2" fill="#6b7280" />
+                        <circle cx="80" cy="30" r="2" fill="#6b7280" />
+                        <circle cx="70" cy="40" r="2" fill="#6b7280" />
+                        <circle cx="80" cy="40" r="2" fill="#6b7280" />
+                        <polygon points="85,20 87,25 92,25 88,28 90,33 85,30 80,33 82,28 78,25 83,25" fill="#9ca3af" opacity="0.6" />
+                    </svg>
+                </div>
+                <p>For dark backgrounds and print</p>
+                <button class="download-btn" onclick="downloadSVG('white')">Download SVG</button>
+                <button class="download-btn" onclick="downloadPNG('white', 512)">Download PNG</button>
+            </div>
+
+            <!-- Favicon Version -->
+            <div class="logo-card">
+                <h3>Favicon</h3>
+                <div class="logo-display">
+                    <svg width="64" height="64" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#3b82f6" />
+                                <stop offset="100%" style="stop-color:#8b5cf6" />
+                            </linearGradient>
+                        </defs>
+                        <rect x="20" y="10" width="40" height="60" rx="4" fill="url(#grad2)" />
+                        <rect x="27" y="20" width="26" height="3" rx="1" fill="white" opacity="0.9" />
+                        <rect x="27" y="27" width="30" height="3" rx="1" fill="white" opacity="0.7" />
+                        <rect x="27" y="34" width="20" height="3" rx="1" fill="white" opacity="0.7" />
+                        <rect x="27" y="41" width="28" height="3" rx="1" fill="white" opacity="0.7" />
+                        <circle cx="75" cy="25" r="15" fill="#f59e0b" />
+                        <text x="75" y="32" text-anchor="middle" fill="white" font-size="12" font-weight="bold">AI</text>
+                    </svg>
+                </div>
+                <p>Optimized for browser tabs</p>
+                <button class="download-btn" onclick="downloadFavicon()">Download ICO</button>
+                <button class="download-btn" onclick="downloadPNG('favicon', 32)">Download PNG</button>
+            </div>
+
+            <!-- App Icon -->
+            <div class="logo-card">
+                <h3>App Icon</h3>
+                <div class="logo-display">
+                    <svg width="120" height="120" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#3b82f6" />
+                                <stop offset="50%" style="stop-color:#8b5cf6" />
+                                <stop offset="100%" style="stop-color:#06b6d4" />
+                            </linearGradient>
+                        </defs>
+                        <rect x="0" y="0" width="100" height="100" rx="20" fill="url(#grad3)" />
+                        <rect x="20" y="15" width="35" height="50" rx="3" fill="white" opacity="0.95" />
+                        <rect x="25" y="22" width="20" height="2" rx="1" fill="#1f2937" opacity="0.8" />
+                        <rect x="25" y="27" width="25" height="2" rx="1" fill="#1f2937" opacity="0.6" />
+                        <rect x="25" y="32" width="15" height="2" rx="1" fill="#1f2937" opacity="0.6" />
+                        <rect x="25" y="37" width="22" height="2" rx="1" fill="#1f2937" opacity="0.6" />
+                        <circle cx="70" cy="35" r="12" fill="white" opacity="0.9" />
+                        <circle cx="70" cy="35" r="3" fill="#f59e0b" />
+                        <text x="50" y="85" text-anchor="middle" fill="white" font-size="14" font-weight="bold">ResumeAI</text>
+                    </svg>
+                </div>
+                <p>For mobile apps and stores</p>
+                <button class="download-btn" onclick="downloadPNG('app', 1024)">Download 1024px</button>
+                <button class="download-btn" onclick="downloadPNG('app', 512)">Download 512px</button>
+            </div>
+        </div>
+
+        <div style="margin-top: 60px; padding: 40px; background: rgba(255,255,255,0.05); border-radius: 20px;">
+            <h2>🎨 Logo Usage Guidelines</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 30px; text-align: left;">
+                <div>
+                    <h4>✅ Do:</h4>
+                    <ul>
+                        <li>Use on clean backgrounds</li>
+                        <li>Maintain aspect ratio</li>
+                        <li>Use appropriate size variants</li>
+                        <li>Keep clear space around logo</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>❌ Don't:</h4>
+                    <ul>
+                        <li>Stretch or distort the logo</li>
+                        <li>Change colors arbitrarily</li>
+                        <li>Use on busy backgrounds</li>
+                        <li>Make it too small to read</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>📏 Sizes:</h4>
+                    <ul>
+                        <li>Favicon: 16px, 32px</li>
+                        <li>Web: 120px, 240px</li>
+                        <li>App Icon: 512px, 1024px</li>
+                        <li>Print: Vector (SVG)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function downloadSVG(variant) {
+            // This would generate and download SVG files
+            alert(`Downloading ${variant} SVG logo...`);
+        }
+
+        function downloadPNG(variant, size) {
+            // This would generate and download PNG files
+            alert(`Downloading ${variant} PNG logo at ${size}px...`);
+        }
+
+        function downloadFavicon() {
+            // This would generate and download ICO file
+            alert('Downloading favicon.ico...');
+        }
+    </script>
+</body>
+</html>

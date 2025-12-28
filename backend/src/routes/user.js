@@ -15,6 +15,9 @@ router.put('/profile', userController.updateProfile)
 // Get dashboard data
 router.get('/dashboard', userController.getDashboard)
 
+// Get top skills (lazy-loaded)
+router.get('/skills', userController.getTopSkills)
+
 // Get usage statistics
 router.get('/usage', userController.getUsageStats)
 

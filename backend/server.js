@@ -14,15 +14,15 @@ const authRoutes = require('./src/routes/auth')
 const resumeRoutes = require('./src/routes/resume')
 const userRoutes = require('./src/routes/user')
 const adminRoutes = require('./src/routes/admin')
-// Payment routes removed - free service
 
 const app = express()
 
-// Connect to MongoDB
-connectDB()
+// Connect to MongoDB with retry logic
+connectDB.connectDB()
 
 // Security middleware
 app.use(helmet({
+  crossOriginEmbedderPolicy: false,
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
@@ -32,43 +32,81 @@ app.use(helmet({
     },
   },
 }))
-app.use(compression())
+app.use(compression({ level: 6, threshold: 1024 }))
 app.use(hpp())
 app.use(mongoSanitize())
 
-// Rate limiting
+// Optimized rate limiting
 const limiter = rateLimit({
-  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000, // 15 minutes
-  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100,
-  message: 'Too many requests from this IP, please try again later.',
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 500, // Increased for better UX
+  message: { error: 'Too many requests, please try again later.' },
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => {
+    return req.path.includes('/health') || 
+           req.method === 'OPTIONS' ||
+           req.path.includes('/static')
+  },
+  keyGenerator: (req) => {
+    return req.ip || req.connection.remoteAddress || 'unknown'
+  }
 })
 app.use('/api/', limiter)
 
-// CORS configuration
+// Enhanced CORS configuration
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production' 
-    ? ['https://your-domain.com'] 
-    : ['http://localhost:3000'],
-  credentials: true
+  origin: function (origin, callback) {
+    const allowedOrigins = process.env.NODE_ENV === 'production' 
+      ? ['https://your-domain.com', 'https://your-domain.vercel.app'] 
+      : ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://0.0.0.0:3000']
+    
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true)
+    } else {
+      callback(new Error('Not allowed by CORS'))
+    }
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-mock-auth', 'x-user-email', 'x-user-name']
 }))
 
-// Body parsing middleware
-app.use(express.json({ limit: '10mb' }))
+// Body parsing middleware with optimization
+app.use(express.json({ 
+  limit: '10mb',
+  verify: (req, res, buf) => {
+    req.rawBody = buf
+  }
+}))
 app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 
-// Logging
+// Enhanced logging
 if (process.env.NODE_ENV !== 'production') {
-  app.use(morgan('dev'))
+  app.use(morgan('combined'))
+} else {
+  app.use(morgan('common'))
 }
 
-// Health check
+// Enhanced health check
 app.get('/health', (req, res) => {
   res.status(200).json({ 
     status: 'OK', 
     timestamp: new Date().toISOString(),
-    uptime: process.uptime()
+    uptime: process.uptime(),
+    memory: process.memoryUsage(),
+    version: process.version,
+    environment: process.env.NODE_ENV
+  })
+})
+
+// API status endpoint
+app.get('/api/status', (req, res) => {
+  res.status(200).json({
+    api: 'AI Resume Analyzer',
+    version: '1.0.0',
+    status: 'operational',
+    timestamp: new Date().toISOString()
   })
 })
 
@@ -77,6 +115,9 @@ app.use('/api/auth', authRoutes)
 app.use('/api/resume', resumeRoutes)
 app.use('/api/user', userRoutes)
 app.use('/api/admin', adminRoutes)
+app.use('/api/resume-builder', require('./src/routes/resume-builder'))
+app.use('/api/ai', require('./src/routes/ai'))
+app.use('/api/export', require('./src/routes/export'))
 // Payment API removed - free service
 
 // Error handling middleware
@@ -115,7 +156,23 @@ app.use('*', (req, res) => {
 
 const PORT = process.env.PORT || 5000
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`)
-  console.log(`📊 Environment: ${process.env.NODE_ENV}`)
+// Graceful shutdown handling
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received, shutting down gracefully')
+  process.exit(0)
 })
+
+process.on('SIGINT', () => {
+  console.log('SIGINT received, shutting down gracefully')
+  process.exit(0)
+})
+
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Server running on http://0.0.0.0:${PORT}`)
+  console.log(`📊 Environment: ${process.env.NODE_ENV}`)
+  console.log(`🔥 Firebase: ${process.env.FIREBASE_PROJECT_ID ? 'Configured' : 'Mock Mode'}`)
+  console.log(`🤖 OpenAI: ${process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== 'sk-placeholder-key-for-development' ? 'Configured' : 'Mock Mode'}`)
+})
+
+// Increase server timeout for large file uploads
+server.timeout = 300000 // 5 minutes

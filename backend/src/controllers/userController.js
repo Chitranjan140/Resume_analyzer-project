@@ -77,68 +77,58 @@ class UserController {
   async getDashboard(req, res) {
     try {
       const { user } = req
+      const userId = user._id
+      const startTime = Date.now()
 
-      // Get user's resume statistics
-      const resumeStats = await Resume.aggregate([
-        { $match: { userId: user._id } },
-        {
-          $group: {
-            _id: null,
-            totalResumes: { $sum: 1 },
-            analyzedResumes: {
-              $sum: { $cond: [{ $eq: ['$status', 'analyzed'] }, 1, 0] }
-            },
-            averageScore: {
-              $avg: '$analysis.overallScore'
-            },
-            averageAtsScore: {
-              $avg: '$analysis.atsScore'
-            }
-          }
-        }
+      // Execute all queries in parallel for better performance
+      const [resumeStats, matchStats, recentResumes, recentMatches] = await Promise.all([
+        // Resume statistics - use faster countDocuments and simple aggregation
+        Promise.all([
+          Resume.countDocuments({ userId }),
+          Resume.countDocuments({ userId, status: 'analyzed' }),
+          Resume.aggregate([
+            { $match: { userId } },
+            { $group: { _id: null, avg: { $avg: '$analysis.overallScore' } } }
+          ]),
+          Resume.aggregate([
+            { $match: { userId } },
+            { $group: { _id: null, avg: { $avg: '$analysis.atsScore' } } }
+          ])
+        ]).then(([total, analyzed, scoreRes, atsRes]) => ({
+          totalResumes: total,
+          analyzedResumes: analyzed,
+          averageScore: Math.round(scoreRes[0]?.avg || 0),
+          averageAtsScore: Math.round(atsRes[0]?.avg || 0)
+        })),
+        
+        // Job match statistics - use countDocuments for faster counts
+        Promise.all([
+          JobMatch.countDocuments({ userId }),
+          JobMatch.aggregate([
+            { $match: { userId } },
+            { $group: { _id: null, avg: { $avg: '$matchScore' } } }
+          ]),
+          JobMatch.countDocuments({ userId, matchScore: { $gte: 80 } })
+        ]).then(([total, scoreRes, highMatches]) => ({
+          totalMatches: total,
+          averageMatchScore: Math.round(scoreRes[0]?.avg || 0),
+          highMatches: highMatches
+        })),
+
+        // Recent resumes with minimal data
+        Resume.find({ userId })
+          .select('originalName status createdAt analysis.overallScore')
+          .sort({ createdAt: -1 })
+          .limit(5)
+          .lean(),
+        
+        // Recent job matches with minimal data
+        JobMatch.find({ userId })
+          .select('jobTitle company matchScore createdAt')
+          .sort({ createdAt: -1 })
+          .limit(5)
+          .lean()
       ])
-
-      // Get job match statistics
-      const matchStats = await JobMatch.aggregate([
-        { $match: { userId: user._id } },
-        {
-          $group: {
-            _id: null,
-            totalMatches: { $sum: 1 },
-            averageMatchScore: { $avg: '$matchScore' },
-            highMatches: {
-              $sum: { $cond: [{ $gte: ['$matchScore', 80] }, 1, 0] }
-            }
-          }
-        }
-      ])
-
-      // Get top skills from analyzed resumes
-      const topSkills = await Resume.aggregate([
-        { $match: { userId: user._id, status: 'analyzed' } },
-        { $unwind: '$analysis.technicalSkills' },
-        {
-          $group: {
-            _id: '$analysis.technicalSkills.name',
-            category: { $first: '$analysis.technicalSkills.category' },
-            count: { $sum: 1 },
-            avgProficiency: { $avg: '$analysis.technicalSkills.yearsOfExperience' }
-          }
-        },
-        { $sort: { count: -1 } },
-        { $limit: 10 }
-      ])
-
-      // Get recent activity
-      const recentResumes = await Resume.find({ userId: user._id })
-        .select('originalName status createdAt analysis.overallScore')
-        .sort({ createdAt: -1 })
-        .limit(5)
-
-      const recentMatches = await JobMatch.find({ userId: user._id })
-        .select('jobTitle company matchScore createdAt')
-        .sort({ createdAt: -1 })
-        .limit(5)
 
       // Combine and sort recent activity
       const recentActivity = [
@@ -160,36 +150,21 @@ class UserController {
         }))
       ].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 10)
 
-      const stats = resumeStats[0] || {
-        totalResumes: 0,
-        analyzedResumes: 0,
-        averageScore: 0,
-        averageAtsScore: 0
-      }
-
-      const matches = matchStats[0] || {
-        totalMatches: 0,
-        averageMatchScore: 0,
-        highMatches: 0
-      }
+      const duration = Date.now() - startTime
+      console.log(`[Dashboard] Query completed in ${duration}ms for user ${userId}`)
 
       res.json({
         dashboard: {
           stats: {
-            totalResumes: stats.totalResumes,
-            analyzedResumes: stats.analyzedResumes,
-            totalMatches: matches.totalMatches,
-            averageScore: Math.round(stats.averageScore || 0),
-            averageAtsScore: Math.round(stats.averageAtsScore || 0),
-            averageMatchScore: Math.round(matches.averageMatchScore || 0),
-            highMatches: matches.highMatches
+            totalResumes: resumeStats.totalResumes,
+            analyzedResumes: resumeStats.analyzedResumes,
+            totalMatches: matchStats.totalMatches,
+            averageScore: resumeStats.averageScore,
+            averageAtsScore: resumeStats.averageAtsScore,
+            averageMatchScore: matchStats.averageMatchScore,
+            highMatches: matchStats.highMatches
           },
-          topSkills: topSkills.map(skill => ({
-            name: skill._id,
-            category: skill.category,
-            count: skill.count,
-            experience: Math.round(skill.avgProficiency || 0)
-          })),
+          topSkills: [],
           recentActivity,
           usageStats: user.usageStats,
           subscription: user.subscription
@@ -200,6 +175,44 @@ class UserController {
       res.status(500).json({
         error: 'Failed to get dashboard',
         message: error.message || 'Failed to retrieve dashboard data'
+      })
+    }
+  }
+
+  async getTopSkills(req, res) {
+    try {
+      const { user } = req
+      const userId = user._id
+
+      // Get top skills aggregation
+      const topSkills = await Resume.aggregate([
+        { $match: { userId, status: 'analyzed' } },
+        { $unwind: '$analysis.technicalSkills' },
+        {
+          $group: {
+            _id: '$analysis.technicalSkills.name',
+            category: { $first: '$analysis.technicalSkills.category' },
+            count: { $sum: 1 },
+            avgProficiency: { $avg: '$analysis.technicalSkills.yearsOfExperience' }
+          }
+        },
+        { $sort: { count: -1 } },
+        { $limit: 10 }
+      ])
+
+      const skills = topSkills.map(skill => ({
+        name: skill._id,
+        category: skill.category,
+        count: skill.count,
+        experience: Math.round(skill.avgProficiency || 0)
+      }))
+
+      res.json({ skills })
+    } catch (error) {
+      console.error('Get top skills error:', error)
+      res.status(500).json({
+        error: 'Failed to get top skills',
+        message: error.message || 'Failed to retrieve top skills'
       })
     }
   }
