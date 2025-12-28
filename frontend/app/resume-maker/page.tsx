@@ -6,7 +6,7 @@ import UltraModernTemplate from '../../components/templates/UltraModernTemplate'
 import CreativePortfolioTemplate from '../../components/templates/CreativePortfolioTemplate'
 import MinimalistLuxuryTemplate from '../../components/templates/MinimalistLuxuryTemplate'
 import ATSFriendlyTemplate from '../../components/templates/ATSFriendlyTemplate'
-import TechDeveloperTemplate from '../../components/templates/TechDeveloperTemplate'
+import { TechDeveloperTemplate } from '../../components/templates/TechDeveloperTemplate'
 
 interface ResumeData {
   personalInfo: {
